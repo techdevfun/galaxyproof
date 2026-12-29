@@ -1,0 +1,8 @@
+---
+collections:
+  - name: acme.web
+    version: "1.4.2"
+roles:
+  - src: acme.webserver
+    name: webserver
+    version: "2.0.1"

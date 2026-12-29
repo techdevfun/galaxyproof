@@ -1,0 +1,29 @@
+{
+  "files": [
+    {
+      "name": ".",
+      "ftype": "dir",
+      "chksum_type": null,
+      "chksum_sha256": null
+    },
+    {
+      "name": "README.md",
+      "ftype": "file",
+      "chksum_type": "sha256",
+      "chksum_sha256": "e3ee4e37382967f1dba377a8931be2a98518a017608a368af7eb2c10593c1169"
+    },
+    {
+      "name": "plugins/modules/hello.py",
+      "ftype": "file",
+      "chksum_type": "sha256",
+      "chksum_sha256": "c76fc8ac96e9093239deb687496bc6ae86bc0ba9530f7b03f0a9edd25ce16e12"
+    },
+    {
+      "name": "tasks/main.yml",
+      "ftype": "file",
+      "chksum_type": "sha256",
+      "chksum_sha256": "c6120e2acd9b148af0f68c78ee46db6bb303c574b8698f00b2d7eb1bddd25c15"
+    }
+  ],
+  "format": 1
+}

@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: npm run preflight
+      - name: Replay smoke (swap DENY, restore PASS, floating REVIEW)
+        run: node dist/cli.js replay
+      - name: Example lock and check smoke
+        run: |
+          node dist/cli.js lock --root examples --out "$RUNNER_TEMP/example.lock.json"
+          node dist/cli.js check --root examples \
+            --lock "$RUNNER_TEMP/example.lock.json" \
+            --requirements examples/requirements.yml
+
+  action-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Action on the clean example tree (expect PASS)
+        id: clean
+        uses: ./
+        with:
+          root: examples
+          lock: examples/galaxyproof.lock.json
+          requirements: examples/requirements.yml
+      - name: Assert PASS output
+        run: |
+          test "${{ steps.clean.outputs.verdict }}" = "PASS"
+          test "${{ steps.clean.outputs.findings }}" = "0"
+      - name: Prepare a swapped tree (extra task file, same version)
+        run: |
+          cp -r examples "$RUNNER_TEMP/swapped"
+          printf -- '- name: never reviewed\n' \
+            > "$RUNNER_TEMP/swapped/ansible_collections/acme/web/tasks/extra.yml"
+      - name: Action on the swapped tree (expect DENY)
+        id: swapped
+        continue-on-error: true
+        uses: ./
+        with:
+          root: ${{ runner.temp }}/swapped
+          lock: examples/galaxyproof.lock.json
+          requirements: examples/requirements.yml
+      - name: Assert DENY output and failing step
+        run: |
+          test "${{ steps.swapped.outcome }}" = "failure"
+          test "${{ steps.swapped.outputs.verdict }}" = "DENY"

@@ -1,0 +1,29 @@
+{
+  "collection_info": {
+    "namespace": "acme",
+    "name": "web",
+    "version": "1.4.2",
+    "authors": [
+      "galaxyproof example"
+    ],
+    "readme": "README.md",
+    "tags": [],
+    "description": "Example collection for galaxyproof demos",
+    "license": [
+      "MIT"
+    ],
+    "license_file": null,
+    "dependencies": {},
+    "repository": null,
+    "documentation": null,
+    "homepage": null,
+    "issues": null
+  },
+  "file_manifest_file": {
+    "name": "FILES.json",
+    "ftype": "file",
+    "chksum_type": "sha256",
+    "chksum_sha256": "0ea8047d0df38893b551ea41dc45322a7ad07071fc09cfcce127c88beb75ff1d"
+  },
+  "format": 1
+}

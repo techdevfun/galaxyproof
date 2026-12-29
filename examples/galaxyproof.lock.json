@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "tool": "galaxyproof",
+  "version": "0.1.0",
+  "exclusions": [
+    "__pycache__",
+    "*.pyc"
+  ],
+  "collections": [
+    {
+      "name": "acme.web",
+      "version": "1.4.2",
+      "manifest_sha256": "3c73de251a50f1bf5f502ace653e3781d055fe585abf22b57832defa0ed607a2",
+      "files_sha256": "0ea8047d0df38893b551ea41dc45322a7ad07071fc09cfcce127c88beb75ff1d",
+      "tree_hash": "1c66807547d1ea9707c649c578bb89bb5210547a9c8198cdfbd2a17b2be5a983",
+      "file_count": 5,
+      "files": {
+        "FILES.json": "0ea8047d0df38893b551ea41dc45322a7ad07071fc09cfcce127c88beb75ff1d",
+        "MANIFEST.json": "3c73de251a50f1bf5f502ace653e3781d055fe585abf22b57832defa0ed607a2",
+        "README.md": "e3ee4e37382967f1dba377a8931be2a98518a017608a368af7eb2c10593c1169",
+        "plugins/modules/hello.py": "c76fc8ac96e9093239deb687496bc6ae86bc0ba9530f7b03f0a9edd25ce16e12",
+        "tasks/main.yml": "c6120e2acd9b148af0f68c78ee46db6bb303c574b8698f00b2d7eb1bddd25c15"
+      }
+    }
+  ],
+  "roles": [
+    {
+      "name": "webserver",
+      "tree_hash": "131e965ee5cd3baac365470fc18385d7951a8f2ae2a17e2cf22e7c2dc5e72377",
+      "file_count": 3,
+      "files": {
+        "defaults/main.yml": "2b6fa644540735cd0dabf4a1c015296cee890ce3155de8cade30ce378cc01a87",
+        "meta/main.yml": "2ef080c1c76ec6b821b33b13f5b4f9d6aa8cb28c8e169bce0e162bf2a149da0f",
+        "tasks/main.yml": "c126e44c9474e50ab18ec8ac4580592dd4ea233cf4911cf642b3d4e41e3bcb61"
+      }
+    }
+  ]
+}

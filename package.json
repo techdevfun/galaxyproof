@@ -1,0 +1,48 @@
+{
+  "name": "galaxyproof",
+  "version": "0.1.0",
+  "description": "Lock installed Ansible collections and roles by content into a repo-held lockfile, then check them offline. Catches same-version swaps the registry cannot vouch for. Zero runtime dependencies, CLI, MCP server and GitHub Action.",
+  "type": "module",
+  "bin": {
+    "galaxyproof": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "action.yml",
+    "examples",
+    "demo",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/unit.test.js test/e2e.test.js",
+    "preflight": "node scripts/preflight.js"
+  },
+  "keywords": [
+    "ansible",
+    "ansible-galaxy",
+    "supply-chain",
+    "lockfile",
+    "security",
+    "collections",
+    "roles",
+    "mcp",
+    "github-action",
+    "cli"
+  ],
+  "author": "TECHDEV",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/techdevfun/galaxyproof.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "^5.9.3"
+  }
+}

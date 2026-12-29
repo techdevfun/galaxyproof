@@ -1,0 +1,84 @@
+name: "galaxyproof"
+description: "Check installed Ansible collections and roles against a lock you hold in your repo. Fails CI on a same-version swap, warns on floating pins."
+author: "TECHDEV"
+branding:
+  icon: "lock"
+  color: "purple"
+inputs:
+  root:
+    description: "Tree root containing ansible_collections/ and/or roles/, relative to the workspace (or absolute)"
+    required: false
+    default: "."
+  lock:
+    description: "galaxyproof lock file, relative to the workspace (or absolute)"
+    required: true
+  requirements:
+    description: "Optional requirements.yml to audit for floating pins"
+    required: false
+    default: ""
+  since:
+    description: "Optional exposure window start date (mtime triage for items the lock does not cover)"
+    required: false
+    default: ""
+  until:
+    description: "Optional exposure window end date"
+    required: false
+    default: ""
+outputs:
+  verdict:
+    description: "Overall verdict: PASS, REVIEW or DENY"
+    value: ${{ steps.check.outputs.verdict }}
+  findings:
+    description: "Number of findings behind the verdict"
+    value: ${{ steps.check.outputs.findings }}
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+    - name: Build galaxyproof from the action checkout if needed
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        if [ ! -f dist/cli.js ]; then
+          if [ -f package-lock.json ]; then
+            npm ci --ignore-scripts --no-audit --no-fund
+          else
+            npm install --ignore-scripts --no-audit --no-fund
+          fi
+          npm run build
+        fi
+    - name: Check the tree against the lock
+      id: check
+      shell: bash
+      env:
+        INPUT_ROOT: ${{ inputs.root }}
+        INPUT_LOCK: ${{ inputs.lock }}
+        INPUT_REQUIREMENTS: ${{ inputs.requirements }}
+        INPUT_SINCE: ${{ inputs.since }}
+        INPUT_UNTIL: ${{ inputs.until }}
+      run: |
+        resolve() {
+          case "$1" in
+            /*) printf '%s' "$1" ;;
+            *) printf '%s/%s' "$GITHUB_WORKSPACE" "$1" ;;
+          esac
+        }
+        args=(--root "$(resolve "$INPUT_ROOT")" --lock "$(resolve "$INPUT_LOCK")")
+        if [ -n "$INPUT_REQUIREMENTS" ]; then args+=(--requirements "$(resolve "$INPUT_REQUIREMENTS")"); fi
+        if [ -n "$INPUT_SINCE" ]; then args+=(--since "$INPUT_SINCE"); fi
+        if [ -n "$INPUT_UNTIL" ]; then args+=(--until "$INPUT_UNTIL"); fi
+        set +e
+        node "$GITHUB_ACTION_PATH/dist/cli.js" check "${args[@]}" --json > "$RUNNER_TEMP/galaxyproof-receipt.json"
+        code=$?
+        set -e
+        read -r verdict findings <<EOF2
+        $(node -e 'const fs=require("fs");try{const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));console.log(r.verdict,r.counts.findings)}catch{console.log("ERROR 0")}}' "$RUNNER_TEMP/galaxyproof-receipt.json")
+        EOF2
+        echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+        echo "findings=$findings" >> "$GITHUB_OUTPUT"
+        node "$GITHUB_ACTION_PATH/dist/cli.js" check "${args[@]}" || true
+        echo "galaxyproof verdict: $verdict ($findings findings)" >> "$GITHUB_STEP_SUMMARY"
+        exit $code

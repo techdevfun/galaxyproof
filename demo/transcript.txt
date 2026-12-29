@@ -1,0 +1,30 @@
+$ galaxyproof replay
+galaxyproof replay: same-version swap, caught by a lock you hold
+
+1. Locked acme.web 1.4.2 from a clean copy.
+
+2. The registry serves acme.web 1.4.2 again, same version, one
+   extra task file, manifest chain regenerated to match.
+   check verdict: DENY (exit 2)
+   - MANIFEST.json bytes differ from the lock (same-version swap shape)
+   - FILES.json bytes differ from the lock
+   - file present now but not in the lock: tasks/extra.yml
+
+3. Clean copy restored.
+   check verdict: PASS (exit 0)
+
+4. Same clean tree, but requirements.yml floats with >=1.0.0.
+   check verdict: REVIEW (exit 1)
+   - requirement acme.web uses a range version spec ">=1.0.0"; pin an exact version
+
+The lock, not the registry, decides. Commit it to your repo.
+
+$ galaxyproof lock --root examples --out galaxyproof.lock.json
+galaxyproof lock: wrote galaxyproof.lock.json (1 collections, 1 roles)
+  exclusions recorded: __pycache__, *.pyc
+  commit the lock to your repo; check compares against it, not the registry
+
+$ galaxyproof check --root examples --lock galaxyproof.lock.json --requirements examples/requirements.yml
+galaxyproof check: PASS (1 collections, 1 roles, 0 deny, 0 review)
+  every installed item matches the lock byte for byte
+exit code: 0
