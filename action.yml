@@ -75,7 +75,7 @@ runs:
         code=$?
         set -e
         read -r verdict findings <<EOF2
-        $(node -e 'const fs=require("fs");try{const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));console.log(r.verdict,r.counts.findings)}catch{console.log("ERROR 0")}}' "$RUNNER_TEMP/galaxyproof-receipt.json")
+        $(node -e 'const fs=require("fs");try{const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));console.log(r.verdict,r.counts.findings)}catch{console.log("ERROR 0")}' "$RUNNER_TEMP/galaxyproof-receipt.json")
         EOF2
         echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
         echo "findings=$findings" >> "$GITHUB_OUTPUT"
